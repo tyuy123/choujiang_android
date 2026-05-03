@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.lottery.app.data.model.LotteryType
+import com.lottery.app.ui.screens.GridLotteryScreen
 import com.lottery.app.ui.screens.HomeScreen
 import com.lottery.app.ui.screens.LoginScreen
 import com.lottery.app.ui.screens.LotteryWheelScreen
@@ -34,6 +35,23 @@ sealed class Screen(val route: String) {
             return "lottery_wheel/$json"
         }
     }
+    object GridLottery : Screen("grid_lottery/{lotteryTypeJson}") {
+        fun createRoute(lotteryType: LotteryType?): String {
+            val json = if (lotteryType != null) {
+                Uri.encode(Gson().toJson(lotteryType))
+            } else {
+                ""
+            }
+            return "grid_lottery/$json"
+        }
+    }
+}
+
+fun getLotteryRoute(lotteryType: LotteryType): String {
+    return when (lotteryType.typeCode.lowercase()) {
+        "grid" -> Screen.GridLottery.createRoute(lotteryType)
+        else -> Screen.LotteryWheel.createRoute(lotteryType)
+    }
 }
 
 @Composable
@@ -47,7 +65,9 @@ fun AppNavigation(
     
     LaunchedEffect(isLoggedIn) {
         val currentRoute = navController.currentBackStackEntry?.destination?.route
-        if (isLoggedIn && currentRoute != Screen.Home.route && currentRoute != Screen.LotteryWheel.route) {
+        if (isLoggedIn && currentRoute != Screen.Home.route && 
+            currentRoute != Screen.LotteryWheel.route && 
+            currentRoute != Screen.GridLottery.route) {
             navController.navigate(Screen.Home.route) {
                 popUpTo(navController.graph.id) {
                     inclusive = true
@@ -119,7 +139,7 @@ fun AppNavigation(
                     }
                 },
                 onLotteryTypeClick = { lotteryType ->
-                    navController.navigate(Screen.LotteryWheel.createRoute(lotteryType))
+                    navController.navigate(getLotteryRoute(lotteryType))
                 }
             )
         }
@@ -143,6 +163,32 @@ fun AppNavigation(
             }
             
             LotteryWheelScreen(
+                lotteryType = lotteryType,
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        
+        composable(
+            route = Screen.GridLottery.route,
+            arguments = listOf(
+                navArgument("lotteryTypeJson") { nullable = true }
+            )
+        ) { backStackEntry ->
+            val lotteryTypeJson = backStackEntry.arguments?.getString("lotteryTypeJson")
+            val lotteryType = if (!lotteryTypeJson.isNullOrEmpty()) {
+                try {
+                    val decoded = Uri.decode(lotteryTypeJson)
+                    Gson().fromJson(decoded, LotteryType::class.java)
+                } catch (e: Exception) {
+                    null
+                }
+            } else {
+                null
+            }
+            
+            GridLotteryScreen(
                 lotteryType = lotteryType,
                 onNavigateBack = {
                     navController.popBackStack()
