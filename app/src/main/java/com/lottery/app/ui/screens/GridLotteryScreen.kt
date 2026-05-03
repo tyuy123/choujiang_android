@@ -53,6 +53,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lottery.app.data.model.BatchLotteryPrize
 import com.lottery.app.data.model.LotteryType
 import com.lottery.app.data.model.Prize
 import com.lottery.app.ui.theme.ErrorRed
@@ -362,7 +364,7 @@ fun GridContent(
         
         Spacer(modifier = Modifier.height(24.dp))
         
-        LotteryGrid(
+        LotteryGridComponent(
             prizes = prizes,
             activeCellIndex = activeCellIndex,
             lastWonIndex = lastWonIndex,
@@ -434,7 +436,7 @@ fun GridContent(
 }
 
 @Composable
-fun LotteryGrid(
+fun LotteryGridComponent(
     prizes: List<Prize>,
     activeCellIndex: Int,
     lastWonIndex: Int,
@@ -443,161 +445,122 @@ fun LotteryGrid(
     viewModel: GridLotteryViewModel,
     onSpin: () -> Unit
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    
-    val pulseAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.3f,
-        targetValue = 0.6f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseAlpha"
-    )
-    
-    Box(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f),
-        contentAlignment = Alignment.Center
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = PurpleDarker
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 8.dp
+        )
     ) {
-        Card(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(8.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = PurpleDarker
-            ),
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = 8.dp
-            )
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Gold, GoldDark, Gold)
+                    )
+                )
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(Gold, GoldDark, Gold)
-                        )
-                    )
+                    .padding(20.dp)
+                    .background(PurpleDark)
             ) {
-                Canvas(
-                    modifier = Modifier.fillMaxSize()
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val padding = 15.dp.toPx()
-                    val innerRect = Rect(
-                        padding, padding,
-                        size.width - padding, size.height - padding
-                    )
-                    
-                    drawRoundRect(
-                        brush = Brush.linearGradient(
-                            colors = listOf(PurpleDark, PurpleDarker),
-                            start = Offset.Zero,
-                            end = Offset(size.width, size.height)
-                        ),
-                        cornerRadius = CornerRadius(15.dp.toPx()),
-                        topLeft = innerRect.topLeft,
-                        size = innerRect.size
-                    )
-                }
-                
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(25.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(
+                        GridCellComponent(
                             modifier = Modifier.weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            GridCell(
-                                modifier = Modifier.weight(1f),
-                                cellIndex = 0,
-                                prizes = prizes,
-                                activeCellIndex = activeCellIndex,
-                                lastWonIndex = lastWonIndex,
-                                viewModel = viewModel
-                            )
-                            GridCell(
-                                modifier = Modifier.weight(1f),
-                                cellIndex = 1,
-                                prizes = prizes,
-                                activeCellIndex = activeCellIndex,
-                                lastWonIndex = lastWonIndex,
-                                viewModel = viewModel
-                            )
-                            GridCell(
-                                modifier = Modifier.weight(1f),
-                                cellIndex = 2,
-                                prizes = prizes,
-                                activeCellIndex = activeCellIndex,
-                                lastWonIndex = lastWonIndex,
-                                viewModel = viewModel
-                            )
-                        }
-                        
-                        Row(
+                            cellIndex = 0,
+                            prizes = prizes,
+                            activeCellIndex = activeCellIndex,
+                            lastWonIndex = lastWonIndex,
+                            viewModel = viewModel
+                        )
+                        GridCellComponent(
                             modifier = Modifier.weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            GridCell(
-                                modifier = Modifier.weight(1f),
-                                cellIndex = 3,
-                                prizes = prizes,
-                                activeCellIndex = activeCellIndex,
-                                lastWonIndex = lastWonIndex,
-                                viewModel = viewModel
-                            )
-                            CenterCell(
-                                modifier = Modifier.weight(1f),
-                                isSpinning = isSpinning,
-                                onClick = onSpin
-                            )
-                            GridCell(
-                                modifier = Modifier.weight(1f),
-                                cellIndex = 4,
-                                prizes = prizes,
-                                activeCellIndex = activeCellIndex,
-                                lastWonIndex = lastWonIndex,
-                                viewModel = viewModel
-                            )
-                        }
-                        
-                        Row(
+                            cellIndex = 1,
+                            prizes = prizes,
+                            activeCellIndex = activeCellIndex,
+                            lastWonIndex = lastWonIndex,
+                            viewModel = viewModel
+                        )
+                        GridCellComponent(
                             modifier = Modifier.weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            GridCell(
-                                modifier = Modifier.weight(1f),
-                                cellIndex = 5,
-                                prizes = prizes,
-                                activeCellIndex = activeCellIndex,
-                                lastWonIndex = lastWonIndex,
-                                viewModel = viewModel
-                            )
-                            GridCell(
-                                modifier = Modifier.weight(1f),
-                                cellIndex = 6,
-                                prizes = prizes,
-                                activeCellIndex = activeCellIndex,
-                                lastWonIndex = lastWonIndex,
-                                viewModel = viewModel
-                            )
-                            GridCell(
-                                modifier = Modifier.weight(1f),
-                                cellIndex = 7,
-                                prizes = prizes,
-                                activeCellIndex = activeCellIndex,
-                                lastWonIndex = lastWonIndex,
-                                viewModel = viewModel
-                            )
-                        }
+                            cellIndex = 2,
+                            prizes = prizes,
+                            activeCellIndex = activeCellIndex,
+                            lastWonIndex = lastWonIndex,
+                            viewModel = viewModel
+                        )
+                    }
+                    
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        GridCellComponent(
+                            modifier = Modifier.weight(1f),
+                            cellIndex = 3,
+                            prizes = prizes,
+                            activeCellIndex = activeCellIndex,
+                            lastWonIndex = lastWonIndex,
+                            viewModel = viewModel
+                        )
+                        CenterCellComponent(
+                            modifier = Modifier.weight(1f),
+                            isSpinning = isSpinning,
+                            onClick = onSpin
+                        )
+                        GridCellComponent(
+                            modifier = Modifier.weight(1f),
+                            cellIndex = 4,
+                            prizes = prizes,
+                            activeCellIndex = activeCellIndex,
+                            lastWonIndex = lastWonIndex,
+                            viewModel = viewModel
+                        )
+                    }
+                    
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        GridCellComponent(
+                            modifier = Modifier.weight(1f),
+                            cellIndex = 5,
+                            prizes = prizes,
+                            activeCellIndex = activeCellIndex,
+                            lastWonIndex = lastWonIndex,
+                            viewModel = viewModel
+                        )
+                        GridCellComponent(
+                            modifier = Modifier.weight(1f),
+                            cellIndex = 6,
+                            prizes = prizes,
+                            activeCellIndex = activeCellIndex,
+                            lastWonIndex = lastWonIndex,
+                            viewModel = viewModel
+                        )
+                        GridCellComponent(
+                            modifier = Modifier.weight(1f),
+                            cellIndex = 7,
+                            prizes = prizes,
+                            activeCellIndex = activeCellIndex,
+                            lastWonIndex = lastWonIndex,
+                            viewModel = viewModel
+                        )
                     }
                 }
             }
@@ -606,7 +569,7 @@ fun LotteryGrid(
 }
 
 @Composable
-fun GridCell(
+fun GridCellComponent(
     modifier: Modifier = Modifier,
     cellIndex: Int,
     prizes: List<Prize>,
@@ -701,7 +664,7 @@ fun GridCell(
 }
 
 @Composable
-fun CenterCell(
+fun CenterCellComponent(
     modifier: Modifier = Modifier,
     isSpinning: Boolean,
     onClick: () -> Unit
@@ -803,252 +766,8 @@ fun PrizeItemGrid(
 }
 
 @Composable
-fun SingleResultModal(
-    prize: Prize,
-    diamondsEarned: Int,
-    isJackpot: Boolean,
-    onDismiss: () -> Unit
-) {
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = onDismiss
-    ) {
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = PurpleDark
-            ),
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = 8.dp
-            )
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "🎉 恭喜获得 🎉",
-                    color = Gold,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Text(
-                    text = prize.emoji,
-                    fontSize = 64.sp,
-                    modifier = Modifier.padding(vertical = 16.dp)
-                )
-                
-                Text(
-                    text = prize.name,
-                    color = Color.White,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                
-                if (isJackpot) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = ErrorRed.copy(alpha = 0.3f),
-                        contentColor = ErrorRed
-                    ) {
-                        Text(
-                            text = "✨ 大奖 ✨",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-                
-                if (diamondsEarned > 0) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = SuccessGreen.copy(alpha = 0.1f),
-                        contentColor = SuccessGreen
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                        ) {
-                            Text(
-                                text = "额外获得",
-                                fontSize = 14.sp
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "$diamondsEarned",
-                                color = Gold,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.width(2.dp))
-                            Text(
-                                text = "钻石！",
-                                fontSize = 14.sp
-                            )
-                        }
-                    }
-                }
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Button(
-                    onClick = onDismiss,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Gold,
-                        contentColor = PurpleDark
-                    ),
-                    shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "太棒了！",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(vertical = 8.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun BatchResultModal(
-    result: com.lottery.app.data.model.BatchLotteryResult,
-    onDismiss: () -> Unit
-) {
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = onDismiss
-    ) {
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = PurpleDark
-            ),
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = 8.dp
-            )
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "🎰 ${result.count} 连抽结果",
-                    color = Gold,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                Text(
-                    text = result.message,
-                    color = TextSecondary,
-                    fontSize = 12.sp
-                )
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(5),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(result.prizes) { prize ->
-                        BatchPrizeItemGrid(prize = prize)
-                    }
-                }
-                
-                if (result.jackpotPrizes.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = ErrorRed.copy(alpha = 0.2f),
-                        contentColor = ErrorRed
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = "🎉 大奖：",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = result.jackpotPrizes.joinToString("、") { it.prizeName },
-                                fontSize = 12.sp
-                            )
-                        }
-                    }
-                }
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Star,
-                        contentDescription = null,
-                        tint = Gold,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "剩余钻石: ${result.remainingDiamonds}",
-                        color = Gold,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-                
-                if (result.usedLotteryCount > 0) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "使用了 ${result.usedLotteryCount} 次免费抽奖",
-                        color = SuccessGreen,
-                        fontSize = 11.sp
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Button(
-                    onClick = onDismiss,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Gold,
-                        contentColor = PurpleDark
-                    ),
-                    shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "太棒了！",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(vertical = 8.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun BatchPrizeItemGrid(
-    prize: com.lottery.app.data.model.BatchLotteryPrize
+fun BatchPrizeItemGrid2(
+    prize: BatchLotteryPrize
 ) {
     val isJackpot = prize.prizeName in listOf("苹果手机", "华为手机", "苹果笔记本电脑", "1000元现金")
     
