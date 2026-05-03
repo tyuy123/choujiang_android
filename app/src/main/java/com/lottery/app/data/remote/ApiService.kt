@@ -1,13 +1,17 @@
 package com.lottery.app.data.remote
 
+import com.lottery.app.data.model.BatchLotteryRequest
+import com.lottery.app.data.model.BatchLotteryResult
 import com.lottery.app.data.model.CheckinConfigResponse
 import com.lottery.app.data.model.CheckinResponse
 import com.lottery.app.data.model.CheckinStatusResponse
 import com.lottery.app.data.model.InviterResponse
 import com.lottery.app.data.model.LoginRequest
 import com.lottery.app.data.model.LotteryRecord
+import com.lottery.app.data.model.LotteryResult
 import com.lottery.app.data.model.LotteryType
 import com.lottery.app.data.model.PaginatedResponse
+import com.lottery.app.data.model.Prize
 import com.lottery.app.data.model.RegisterRequest
 import com.lottery.app.data.model.TokenResponse
 import com.lottery.app.data.model.User
@@ -55,4 +59,18 @@ interface ApiService {
     
     @GET("invite/inviter")
     suspend fun getInviter(): Response<InviterResponse>
+    
+    @GET("prizes/")
+    suspend fun getPrizes(): Response<List<Prize>>
+    
+    @POST("lottery/spin")
+    suspend fun spinLottery(
+        @Query("lottery_type_id") lotteryTypeId: Int? = null
+    ): Response<LotteryResult>
+    
+    @POST("lottery/batch-spin")
+    suspend fun batchSpinLottery(
+        @Body request: BatchLotteryRequest,
+        @Query("lottery_type_id") lotteryTypeId: Int? = null
+    ): Response<BatchLotteryResult>
 }

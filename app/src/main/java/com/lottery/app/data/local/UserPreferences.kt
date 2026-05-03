@@ -32,8 +32,6 @@ class UserPreferences(private val context: Context) {
             }
         }
     
-    fun getUserFlow(): Flow<User?> = userFlow
-    
     val isLoggedInFlow: Flow<Boolean> = context.dataStore.data
         .map { preferences ->
             preferences[PreferencesKeys.TOKEN] != null && preferences[PreferencesKeys.USER] != null

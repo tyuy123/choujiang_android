@@ -57,7 +57,7 @@ class ProfileViewModel @Inject constructor(
             currentPage = 1
             allRecords.clear()
             
-            val currentUser = userPreferences.getUserFlow().firstOrNull()
+            val currentUser = userPreferences.userFlow.firstOrNull()
             
             val inviterResult = lotteryRepository.getInviter()
             val recordsResult = lotteryRepository.getLotteryHistory(currentPage, pageSize)

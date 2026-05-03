@@ -55,7 +55,7 @@ class LotteryListViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = LotteryListUiState.Loading
             
-            val currentUser = userPreferences.getUserFlow().firstOrNull()
+            val currentUser = userPreferences.userFlow.firstOrNull()
             _user.value = currentUser
             
             val lotteryTypesResult = lotteryRepository.getAllLotteryTypes()
@@ -102,7 +102,7 @@ class LotteryListViewModel @Inject constructor(
                         )
                     }
                     
-                    val updatedUser = userPreferences.getUserFlow().firstOrNull()
+                    val updatedUser = userPreferences.userFlow.firstOrNull()
                     _user.value = updatedUser
                 }
                 is com.lottery.app.data.repository.Result.Error -> {

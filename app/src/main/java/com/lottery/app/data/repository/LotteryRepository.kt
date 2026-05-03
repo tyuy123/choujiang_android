@@ -3,6 +3,8 @@ package com.lottery.app.data.repository
 import com.google.gson.Gson
 import com.lottery.app.data.local.UserPreferences
 import com.lottery.app.data.model.ApiSimpleResponse
+import com.lottery.app.data.model.BatchLotteryRequest
+import com.lottery.app.data.model.BatchLotteryResult
 import com.lottery.app.data.model.CheckinConfigResponse
 import com.lottery.app.data.model.CheckinResponse
 import com.lottery.app.data.model.CheckinStatusResponse
@@ -10,8 +12,10 @@ import com.lottery.app.data.model.ErrorResponse
 import com.lottery.app.data.model.InviterInfo
 import com.lottery.app.data.model.InviterResponse
 import com.lottery.app.data.model.LotteryRecord
+import com.lottery.app.data.model.LotteryResult
 import com.lottery.app.data.model.LotteryType
 import com.lottery.app.data.model.PaginatedResponse
+import com.lottery.app.data.model.Prize
 import com.lottery.app.data.model.User
 import com.lottery.app.data.remote.ApiService
 import okhttp3.ResponseBody
@@ -169,6 +173,80 @@ class LotteryRepository @Inject constructor(
     
     suspend fun refreshUserInfo(): Result<User> {
         return getUserProfile()
+    }
+    
+    suspend fun getPrizes(): Result<List<Prize>> {
+        return try {
+            val response = apiService.getPrizes()
+            if (response.isSuccessful) {
+                val data = response.body()
+                if (data != null) {
+                    Result.Success(data)
+                } else {
+                    Result.Error("获取奖品列表失败")
+                }
+            } else {
+                val errorMessage = parseError(response.errorBody())
+                Result.Error(errorMessage ?: "获取奖品列表失败: ${response.code()}")
+            }
+        } catch (e: Exception) {
+            Result.Error("网络错误: ${e.message}")
+        }
+    }
+    
+    suspend fun spinLottery(lotteryTypeId: Int? = null): Result<LotteryResult> {
+        return try {
+            val response = apiService.spinLottery(lotteryTypeId)
+            if (response.isSuccessful) {
+                val data = response.body()
+                if (data != null) {
+                    val currentUser = userPreferences.getUser()
+                    if (currentUser != null) {
+                        val updatedUser = currentUser.copy(
+                            diamonds = data.remainingDiamonds,
+                            lotteryCount = data.remainingLotteryCount
+                        )
+                        userPreferences.saveUser(updatedUser)
+                    }
+                    Result.Success(data)
+                } else {
+                    Result.Error("抽奖失败")
+                }
+            } else {
+                val errorMessage = parseError(response.errorBody())
+                Result.Error(errorMessage ?: "抽奖失败: ${response.code()}")
+            }
+        } catch (e: Exception) {
+            Result.Error("网络错误: ${e.message}")
+        }
+    }
+    
+    suspend fun batchSpinLottery(count: Int, lotteryTypeId: Int? = null): Result<BatchLotteryResult> {
+        return try {
+            val request = BatchLotteryRequest(count)
+            val response = apiService.batchSpinLottery(request, lotteryTypeId)
+            if (response.isSuccessful) {
+                val data = response.body()
+                if (data != null) {
+                    val currentUser = userPreferences.getUser()
+                    if (currentUser != null) {
+                        val updatedUser = currentUser.copy(
+                            diamonds = data.remainingDiamonds,
+                            lotteryCount = data.remainingLotteryCount
+                        )
+                        userPreferences.saveUser(updatedUser)
+                    }
+                    Result.Success(data)
+                } else {
+                    Result.Error("批量抽奖失败")
+                }
+            } else {
+                val errorMessage = parseError(response.errorBody())
+                Result.Error(errorMessage ?: "批量抽奖失败: ${response.code()}")
+            }
+        } catch (e: Exception) {
+            Result.Error("网络错误: ${e.message}")
+        }
     }
     
     private fun parseError(errorBody: ResponseBody?): String? {

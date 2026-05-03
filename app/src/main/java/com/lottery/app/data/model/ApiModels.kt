@@ -186,3 +186,85 @@ data class ApiSimpleResponse(
     val success: Boolean,
     val message: String? = null
 )
+
+data class Prize(
+    val id: Int,
+    val name: String,
+    val emoji: String,
+    val description: String?,
+    val probability: Int,
+    val quantity: Int,
+    @SerializedName("is_active")
+    val isActive: Boolean,
+    @SerializedName("sort_order")
+    val sortOrder: Int,
+    val value: Int,
+    @SerializedName("prize_type")
+    val prizeType: String,
+    @SerializedName("original_quantity")
+    val originalQuantity: Int,
+    @SerializedName("created_at")
+    val createdAt: String,
+    @SerializedName("updated_at")
+    val updatedAt: String
+)
+
+data class LotteryResult(
+    val success: Boolean,
+    val message: String,
+    @SerializedName("prize_name")
+    val prizeName: String?,
+    @SerializedName("prize_emoji")
+    val prizeEmoji: String?,
+    @SerializedName("prize_id")
+    val prizeId: Int?,
+    @SerializedName("diamonds_spent")
+    val diamondsSpent: Int,
+    @SerializedName("diamonds_earned")
+    val diamondsEarned: Int,
+    @SerializedName("remaining_diamonds")
+    val remainingDiamonds: Int,
+    @SerializedName("remaining_lottery_count")
+    val remainingLotteryCount: Int,
+    @SerializedName("used_lottery_count")
+    val usedLotteryCount: Boolean,
+    @SerializedName("is_jackpot")
+    val isJackpot: Boolean
+)
+
+data class BatchLotteryPrize(
+    val index: Int,
+    @SerializedName("prize_name")
+    val prizeName: String,
+    @SerializedName("prize_emoji")
+    val prizeEmoji: String,
+    @SerializedName("prize_id")
+    val prizeId: Int,
+    @SerializedName("diamonds_earned")
+    val diamondsEarned: Int,
+    @SerializedName("is_jackpot")
+    val isJackpot: Boolean
+)
+
+data class BatchLotteryResult(
+    val success: Boolean,
+    val message: String,
+    val count: Int,
+    @SerializedName("total_diamonds_spent")
+    val totalDiamondsSpent: Int,
+    @SerializedName("total_diamonds_earned")
+    val totalDiamondsEarned: Int,
+    @SerializedName("remaining_diamonds")
+    val remainingDiamonds: Int,
+    @SerializedName("remaining_lottery_count")
+    val remainingLotteryCount: Int,
+    @SerializedName("used_lottery_count")
+    val usedLotteryCount: Int,
+    val prizes: List<BatchLotteryPrize>,
+    @SerializedName("jackpot_prizes")
+    val jackpotPrizes: List<BatchLotteryPrize>
+)
+
+data class BatchLotteryRequest(
+    val count: Int
+)
