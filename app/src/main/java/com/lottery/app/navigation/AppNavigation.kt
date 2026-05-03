@@ -27,8 +27,8 @@ fun AppNavigation(
     modifier: Modifier = Modifier,
     viewModel: MainViewModel = hiltViewModel()
 ) {
-    val isLoggedIn by viewModel.isLoggedIn.collectAsStateWithLifecycle()
-    val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
+    val isLoggedIn by viewModel.isLoggedIn.collectAsStateWithLifecycle(initialValue = false)
+    val startDestination by viewModel.startDestination.collectAsStateWithLifecycle(initialValue = Screen.Login.route)
     
     LaunchedEffect(isLoggedIn) {
         val currentRoute = navController.currentBackStackEntry?.destination?.route

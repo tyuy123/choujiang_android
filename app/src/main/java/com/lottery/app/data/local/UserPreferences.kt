@@ -55,7 +55,9 @@ class UserPreferences(private val context: Context) {
     
     suspend fun clear() {
         context.dataStore.updateData { preferences ->
-            preferences.toMutablePreferences().clear()
+            preferences.toMutablePreferences().apply {
+                clear()
+            }
         }
     }
 }
