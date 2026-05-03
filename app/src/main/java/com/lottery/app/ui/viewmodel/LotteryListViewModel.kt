@@ -79,6 +79,8 @@ class LotteryListViewModel @Inject constructor(
                 is com.lottery.app.data.repository.Result.Error -> {
                     _uiState.value = LotteryListUiState.Error(lotteryTypesResult.message)
                 }
+                is com.lottery.app.data.repository.Result.Loading -> {
+                }
             }
         }
     }
@@ -105,6 +107,8 @@ class LotteryListViewModel @Inject constructor(
                 }
                 is com.lottery.app.data.repository.Result.Error -> {
                     _checkinUiState.value = CheckinUiState.Error(result.message)
+                }
+                is com.lottery.app.data.repository.Result.Loading -> {
                 }
             }
         }

@@ -19,9 +19,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -89,7 +89,7 @@ fun LotteryListScreen(
                 onRefresh = { viewModel.loadData() }
             )
             
-            when (uiState) {
+            when (val state = uiState) {
                 is LotteryListUiState.Loading -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -223,7 +223,7 @@ fun TopBar(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Diamond,
+                            imageVector = Icons.Outlined.Star,
                             contentDescription = null,
                             modifier = Modifier.size(14.dp)
                         )
@@ -452,7 +452,7 @@ fun LotteryCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Diamond,
+                            imageVector = Icons.Outlined.Star,
                             contentDescription = null,
                             modifier = Modifier.size(14.dp),
                             tint = Gold

@@ -18,10 +18,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.outlined.ExitToApp
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lottery.app.data.model.LotteryRecord
+import com.lottery.app.data.model.User
 import com.lottery.app.ui.theme.Gold
 import com.lottery.app.ui.theme.GoldDark
 import com.lottery.app.ui.theme.PurpleDark
@@ -74,7 +75,7 @@ fun ProfileScreen(
             .fillMaxSize()
             .background(PurpleDark)
     ) {
-        when (uiState) {
+        when (val state = uiState) {
             is ProfileUiState.Loading -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -91,8 +92,6 @@ fun ProfileScreen(
             }
             
             is ProfileUiState.Success -> {
-                val successState = uiState as ProfileUiState.Success
-                
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -101,7 +100,7 @@ fun ProfileScreen(
                 ) {
                     item {
                         ProfileHeader(
-                            user = successState.user,
+                            user = state.user,
                             onLogout = onLogout,
                             onRefresh = { viewModel.refreshUserInfo() }
                         )
@@ -109,22 +108,22 @@ fun ProfileScreen(
                     
                     item {
                         DiamondsSection(
-                            diamonds = successState.user?.diamonds ?: 0
+                            diamonds = state.user?.diamonds ?: 0
                         )
                     }
                     
                     item {
-                        StatsSection(stats = successState.stats)
+                        StatsSection(stats = state.stats)
                     }
                     
                     item {
-                        InviterSection(inviter = successState.inviter)
+                        InviterSection(inviter = state.inviter)
                     }
                     
                     item {
                         HistorySection(
-                            records = successState.lotteryRecords,
-                            hasMoreRecords = successState.hasMoreRecords,
+                            records = state.lotteryRecords,
+                            hasMoreRecords = state.hasMoreRecords,
                             onLoadMore = { viewModel.loadMoreRecords() }
                         )
                     }
@@ -163,7 +162,7 @@ fun ProfileScreen(
 
 @Composable
 fun ProfileHeader(
-    user: com.lottery.app.data.model.User?,
+    user: User?,
     onLogout: () -> Unit,
     onRefresh: () -> Unit
 ) {
@@ -257,7 +256,9 @@ fun ProfileHeader(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = user?.nickname?.firstOrNull()?.toString() ?: user?.username?.firstOrNull()?.toString() ?: "?",
+                    text = user?.nickname?.firstOrNull()?.toString() 
+                        ?: user?.username?.firstOrNull()?.toString() 
+                        ?: "?",
                     color = PurpleDark,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold
@@ -307,7 +308,7 @@ fun ProfileHeader(
                         Spacer(modifier = Modifier.width(6.dp))
                     }
                     
-                    if (!user?.province.isNullOrEmpty()) {
+                    if (user != null && !user.province.isNullOrEmpty()) {
                         UserTag(text = user.province ?: "")
                     }
                 }
@@ -354,7 +355,7 @@ fun DiamondsSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Default.Diamond,
+                    imageVector = Icons.Outlined.Star,
                     contentDescription = null,
                     tint = Gold,
                     modifier = Modifier.size(24.dp)
@@ -636,7 +637,7 @@ fun HistoryItem(
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 200.dp)
+                    modifier = Modifier.weight(1f, fill = false)
                 )
             }
             
