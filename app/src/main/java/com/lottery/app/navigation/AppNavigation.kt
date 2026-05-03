@@ -11,7 +11,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.lottery.app.data.model.LotteryType
-import com.lottery.app.ui.screens.ForgotPasswordScreen
 import com.lottery.app.ui.screens.HomeScreen
 import com.lottery.app.ui.screens.LoginScreen
 import com.lottery.app.ui.screens.LotteryWheelScreen

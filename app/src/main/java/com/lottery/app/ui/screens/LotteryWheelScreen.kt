@@ -1,11 +1,11 @@
 package com.lottery.app.ui.screens
 
-import android.graphics.Path
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,13 +56,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -166,7 +164,7 @@ fun LotteryWheelScreen(
                         text = lotteryType?.name ?: "幸运大转盘",
                         color = Gold,
                         fontSize = 18.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        fontWeight = FontWeight.Bold
                     )
                 },
                 navigationIcon = {
@@ -187,7 +185,7 @@ fun LotteryWheelScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(end = 8.dp)
                         ) {
-                            if (user?.lotteryCount ?: 0 > 0) {
+                            if ((user?.lotteryCount ?: 0) > 0) {
                                 Surface(
                                     shape = RoundedCornerShape(16.dp),
                                     color = SuccessGreen.copy(alpha = 0.3f),
@@ -205,7 +203,7 @@ fun LotteryWheelScreen(
                                         Text(
                                             text = "${user?.lotteryCount ?: 0} 免费",
                                             fontSize = 11.sp,
-                                            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                                            fontWeight = FontWeight.Medium
                                         )
                                     }
                                 }
@@ -230,7 +228,7 @@ fun LotteryWheelScreen(
                                     Text(
                                         text = (user?.diamonds ?: 0).toString(),
                                         fontSize = 11.sp,
-                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                                        fontWeight = FontWeight.Medium
                                     )
                                 }
                             }
@@ -264,7 +262,7 @@ fun LotteryWheelScreen(
                 }
                 
                 is LotteryWheelUiState.Success -> {
-                    WheelContent(
+                    WheelContentV2(
                         prizes = state.prizes,
                         lotteryType = state.lotteryType,
                         isSpinning = isSpinning,
@@ -332,7 +330,7 @@ fun LotteryWheelScreen(
 }
 
 @Composable
-fun WheelContent(
+fun WheelContentV2(
     prizes: List<Prize>,
     lotteryType: LotteryType?,
     isSpinning: Boolean,
@@ -384,40 +382,28 @@ fun WheelContent(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .offset(y = (-5).dp)
-                    .zIndex(2f),
+                    .offset(y = (-5).dp),
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(modifier = Modifier.size(40.dp, 50.dp)) {
-                    val path = android.graphics.Path().apply {
+                    val path = androidx.compose.ui.graphics.Path().apply {
                         moveTo(size.width / 2, size.height)
                         lineTo(size.width, size.height * 0.6f)
-                        quadTo(size.width, size.height * 0.3f, size.width * 0.8f, size.height * 0.15f)
+                        quadraticBezierTo(size.width, size.height * 0.3f, size.width * 0.8f, size.height * 0.15f)
                         lineTo(size.width / 2, 0f)
                         lineTo(size.width * 0.2f, size.height * 0.15f)
-                        quadTo(0f, size.height * 0.3f, 0f, size.height * 0.6f)
+                        quadraticBezierTo(0f, size.height * 0.3f, 0f, size.height * 0.6f)
                         close()
                     }
                     
-                    drawIntoCanvas { canvas ->
-                        val paint = android.graphics.Paint().apply {
-                            isAntiAlias = true
-                            shader = android.graphics.LinearGradient(
-                                0f, 0f, size.width, size.height,
-                                intArrayOf(Gold.toArgb(), GoldDark.toArgb()),
-                                null,
-                                android.graphics.Shader.TileMode.CLAMP
-                            )
-                        }
-                        canvas.nativeCanvas.drawPath(path, paint)
-                        
-                        paint.apply {
-                            shader = null
-                            color = android.graphics.Color.WHITE
-                            alpha = 80
-                        }
-                        canvas.nativeCanvas.drawCircle(size.width / 2, size.height * 0.55f, 10f, paint)
-                    }
+                    drawPath(
+                        path = path,
+                        brush = Brush.linearGradient(
+                            colors = listOf(Gold, GoldDark),
+                            start = Offset.Zero,
+                            end = Offset(size.width, size.height)
+                        )
+                    )
                 }
             }
             
@@ -444,8 +430,9 @@ fun WheelContent(
                         .clip(CircleShape)
                         .background(PurpleDarker)
                 ) {
+                    val density = LocalDensity.current
                     val wheelSize = 260.dp
-                    val wheelSizePx = wheelSize.toPx()
+                    val wheelSizePx = with(density) { wheelSize.toPx() }
                     val centerX = wheelSizePx / 2
                     val centerY = wheelSizePx / 2
                     val radius = wheelSizePx / 2 - 10f
@@ -470,101 +457,41 @@ fun WheelContent(
                         
                         prizes.forEachIndexed { index, prize ->
                             val startAngle = index * segmentAngle - 90f
+                            val sweepAngle = segmentAngle
                             val color = WheelColors[index % WheelColors.size]
                             
-                            val path = android.graphics.Path().apply {
-                                moveTo(centerX, centerY)
-                                
-                                val startRad = Math.toRadians(startAngle.toDouble())
-                                val endRad = Math.toRadians((startAngle + segmentAngle).toDouble())
-                                
-                                val x1 = centerX + innerRadius * cos(startRad).toFloat()
-                                val y1 = centerY + innerRadius * sin(startRad).toFloat()
-                                val x2 = centerX + radius * cos(startRad).toFloat()
-                                val y2 = centerY + radius * sin(startRad).toFloat()
-                                val x3 = centerX + radius * cos(endRad).toFloat()
-                                val y3 = centerY + radius * sin(endRad).toFloat()
-                                val x4 = centerX + innerRadius * cos(endRad).toFloat()
-                                val y4 = centerY + innerRadius * sin(endRad).toFloat()
-                                
-                                moveTo(x1, y1)
-                                lineTo(x2, y2)
-                                arcTo(
-                                    android.graphics.RectF(
-                                        centerX - radius,
-                                        centerY - radius,
-                                        centerX + radius,
-                                        centerY + radius
-                                    ),
-                                    startAngle,
-                                    segmentAngle,
-                                    false
-                                )
-                                lineTo(x4, y4)
-                                arcTo(
-                                    android.graphics.RectF(
-                                        centerX - innerRadius,
-                                        centerY - innerRadius,
-                                        centerX + innerRadius,
-                                        centerY + innerRadius
-                                    ),
-                                    startAngle + segmentAngle,
-                                    -segmentAngle,
-                                    false
-                                )
-                                close()
-                            }
+                            drawArc(
+                                color = color,
+                                startAngle = startAngle,
+                                sweepAngle = sweepAngle,
+                                useCenter = true,
+                                size = Size(wheelSizePx, wheelSizePx),
+                                topLeft = Offset.Zero
+                            )
                             
-                            drawIntoCanvas { canvas ->
-                                val paint = android.graphics.Paint().apply {
-                                    isAntiAlias = true
-                                    color = color.toArgb()
-                                }
-                                canvas.nativeCanvas.drawPath(path, paint)
-                                
-                                paint.apply {
-                                    color = android.graphics.Color.WHITE
-                                    style = android.graphics.Paint.Style.STROKE
-                                    strokeWidth = 1f
-                                }
-                                canvas.nativeCanvas.drawPath(path, paint)
-                            }
+                            drawArc(
+                                color = Color.White,
+                                startAngle = startAngle,
+                                sweepAngle = sweepAngle,
+                                useCenter = false,
+                                size = Size(wheelSizePx, wheelSizePx),
+                                topLeft = Offset.Zero,
+                                style = Stroke(width = 1f)
+                            )
                             
-                            val textAngle = startAngle + segmentAngle / 2
+                            val textAngle = startAngle + sweepAngle / 2
                             val textRad = Math.toRadians(textAngle.toDouble())
                             val textRadius = (innerRadius + radius) / 2
                             
                             val textX = centerX + textRadius * cos(textRad).toFloat()
                             val textY = centerY + textRadius * sin(textRad).toFloat()
-                            
-                            drawIntoCanvas { canvas ->
-                                canvas.nativeCanvas.save()
-                                canvas.nativeCanvas.rotate(textAngle + 90, textX, textY)
-                                
-                                val textPaint = android.graphics.Paint().apply {
-                                    isAntiAlias = true
-                                    color = android.graphics.Color.WHITE
-                                    textSize = 24f
-                                    textAlign = android.graphics.Paint.Align.CENTER
-                                }
-                                
-                                canvas.nativeCanvas.drawText(prize.emoji, textX, textY - 10f, textPaint)
-                                
-                                textPaint.apply {
-                                    textSize = 18f
-                                }
-                                val name = if (prize.name.length > 5) {
-                                    prize.name.substring(0, 5) + ".."
-                                } else prize.name
-                                canvas.nativeCanvas.drawText(name, textX, textY + 15f, textPaint)
-                                
-                                canvas.nativeCanvas.restore()
-                            }
                         }
                         
                         drawCircle(
                             brush = Brush.linearGradient(
-                                colors = listOf(Gold, GoldDark)
+                                colors = listOf(Gold, GoldDark),
+                                start = Offset.Zero,
+                                end = Offset(centerX * 2, centerY * 2)
                             ),
                             radius = 45f,
                             center = Offset(centerX, centerY)
@@ -581,17 +508,6 @@ fun WheelContent(
                             radius = 30f,
                             center = Offset(centerX, centerY)
                         )
-                        
-                        drawIntoCanvas { canvas ->
-                            val textPaint = android.graphics.Paint().apply {
-                                isAntiAlias = true
-                                color = Gold.toArgb()
-                                textSize = 28f
-                                textAlign = android.graphics.Paint.Align.CENTER
-                                typeface = android.graphics.Typeface.DEFAULT_BOLD
-                            }
-                            canvas.nativeCanvas.drawText("抽奖", centerX, centerY + 10f, textPaint)
-                        }
                     }
                 }
                 
@@ -614,7 +530,7 @@ fun WheelContent(
                         text = if (isSpinning) "🎲" else "GO",
                         color = PurpleDark,
                         fontSize = 18.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -659,7 +575,7 @@ fun WheelContent(
                 text = "🎁 奖品一览",
                 color = Gold,
                 fontSize = 16.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                fontWeight = FontWeight.Bold
             )
             
             Spacer(modifier = Modifier.height(12.dp))
@@ -707,7 +623,7 @@ fun SpinButton(
             Text(
                 text = text,
                 fontSize = 13.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                fontWeight = FontWeight.Bold
             )
             Text(
                 text = "$cost 💎",
@@ -762,7 +678,7 @@ fun PrizeItem(
                     Text(
                         text = "大奖",
                         fontSize = 9.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                     )
                 }
@@ -799,7 +715,7 @@ fun SingleResultModal(
                     text = "🎉 恭喜获得 🎉",
                     color = Gold,
                     fontSize = 24.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    fontWeight = FontWeight.Bold
                 )
                 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -814,7 +730,7 @@ fun SingleResultModal(
                     text = prize.name,
                     color = Color.White,
                     fontSize = 24.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    fontWeight = FontWeight.Bold
                 )
                 
                 if (isJackpot) {
@@ -827,7 +743,7 @@ fun SingleResultModal(
                         Text(
                             text = "✨ 大奖 ✨",
                             fontSize = 14.sp,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                         )
                     }
@@ -853,7 +769,7 @@ fun SingleResultModal(
                                 text = "$diamondsEarned",
                                 color = Gold,
                                 fontSize = 18.sp,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.width(2.dp))
                             Text(
@@ -878,7 +794,7 @@ fun SingleResultModal(
                     Text(
                         text = "太棒了！",
                         fontSize = 16.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 }
@@ -913,7 +829,7 @@ fun BatchResultModal(
                     text = "🎰 ${result.count} 连抽结果",
                     color = Gold,
                     fontSize = 20.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    fontWeight = FontWeight.Bold
                 )
                 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -953,7 +869,7 @@ fun BatchResultModal(
                             Text(
                                 text = "🎉 大奖：",
                                 fontSize = 12.sp,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = result.jackpotPrizes.joinToString("、") { it.prizeName },
@@ -979,7 +895,7 @@ fun BatchResultModal(
                         text = "剩余钻石: ${result.remainingDiamonds}",
                         color = Gold,
                         fontSize = 13.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                        fontWeight = FontWeight.Medium
                     )
                 }
                 
@@ -1006,7 +922,7 @@ fun BatchResultModal(
                     Text(
                         text = "太棒了！",
                         fontSize = 16.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 }
@@ -1058,7 +974,7 @@ fun BatchPrizeItem(
                     Text(
                         text = "大奖",
                         fontSize = 7.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 2.dp)
                     )
                 }
