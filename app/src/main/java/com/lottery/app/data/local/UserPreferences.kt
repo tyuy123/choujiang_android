@@ -8,6 +8,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.google.gson.Gson
 import com.lottery.app.data.model.User
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
@@ -31,10 +32,21 @@ class UserPreferences(private val context: Context) {
             }
         }
     
+    fun getUserFlow(): Flow<User?> = userFlow
+    
     val isLoggedInFlow: Flow<Boolean> = context.dataStore.data
         .map { preferences ->
             preferences[PreferencesKeys.TOKEN] != null && preferences[PreferencesKeys.USER] != null
         }
+    
+    suspend fun getUser(): User? {
+        return try {
+            val json = context.dataStore.data.firstOrNull()?.get(PreferencesKeys.USER)
+            json?.let { Gson().fromJson(it, User::class.java) }
+        } catch (e: Exception) {
+            null
+        }
+    }
     
     suspend fun saveToken(token: String) {
         context.dataStore.updateData { preferences ->

@@ -308,7 +308,7 @@ fun ProfileHeader(
                     }
                     
                     if (!user?.province.isNullOrEmpty()) {
-                        UserTag(text = user.province!!)
+                        UserTag(text = user.province ?: "")
                     }
                 }
             }
